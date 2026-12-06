@@ -38,6 +38,13 @@ html,body{margin:0;height:100%;background:#1e1e1e;overflow:hidden;font-family:"N
 select{background:#333;color:#eee;border:1px solid #555;padding:.3em;font:inherit;max-width:50%}
 #num{min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums}
 #hint{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.6);padding:.4em 1em;border-radius:3px;font-size:13px;pointer-events:none;transition:opacity 1s}
+#home{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:5;background:rgba(20,20,20,.55);color:#eee;text-decoration:none;font-size:13px;padding:.35em .8em;border-radius:3px;opacity:.75}
+#home:hover{opacity:1}
+#end{position:fixed;inset:0;z-index:6;background:rgba(20,20,20,.97);display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.1em;text-align:center}
+#end.on{display:flex}
+#end p{font-size:22px;letter-spacing:.3em;margin:0 0 .6em}
+#end a,#end button{display:block;box-sizing:border-box;width:16em;padding:.7em 1.2em;border:1px solid #bbb;color:#eee;background:none;font:inherit;font-size:16px;text-decoration:none;cursor:pointer;letter-spacing:.1em}
+#end a.main{background:#eee;color:#222}
 </style>
 </head>
 <body>
@@ -45,6 +52,8 @@ select{background:#333;color:#eee;border:1px solid #555;padding:.3em;font:inheri
 <div class="hit" id="next" aria-label="次へ"></div>
 <div id="mid"></div>
 <div class="hit" id="prev" aria-label="前へ"></div>
+<a id="home" href="./">← 表紙へ</a>
+<div id="end"><p>おしまい</p><a class="main" href="guide.html">副読本を読む</a><a href="./">表紙へ戻る</a><button id="again">はじめから読む</button><button id="back">最後のページに戻る</button></div>
 <div id="top"><span>時の澱</span><span><a href="./">表紙</a><a href="guide.html">副読本</a></span></div>
 <div id="ui"><div class="row"><select id="ep"></select><input id="slider" type="range" min="1" max="293"><span id="num"></span></div></div>
 <div id="hint">右から左へ読みます。左をタップで次へ</div>
@@ -70,8 +79,12 @@ function show(p,push=true){
   const h='#'+page;if(location.hash!==h)history[push?'pushState':'replaceState'](null,'',h);
   try{localStorage.setItem('toki-page',page)}catch(_){}
 }
-const next=()=>show(two()?(page<=1?2:page+2):page+1);
-const prev=()=>show(two()?(page<=2?1:page-2):page-1);
+const endEl=document.getElementById('end');
+const atEnd=()=>{const ps=pagesAt(page);return ps[ps.length-1]>=N};
+const next=()=>{if(atEnd()){endEl.classList.add('on');return}show(two()?(page<=1?2:page+2):page+1)};
+document.getElementById('again').onclick=()=>{endEl.classList.remove('on');show(1)};
+document.getElementById('back').onclick=()=>endEl.classList.remove('on');
+const prev=()=>{if(endEl.classList.contains('on')){endEl.classList.remove('on');return}show(two()?(page<=2?1:page-2):page-1)};
 document.getElementById('next').onclick=next;
 document.getElementById('prev').onclick=prev;
 document.getElementById('mid').onclick=()=>{document.getElementById('ui').classList.toggle('on');document.getElementById('top').classList.toggle('on')};
