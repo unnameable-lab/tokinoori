@@ -35,6 +35,7 @@ a{color:inherit}
 .text strong{font-weight:600}
 figure{margin:1.6rem 0}
 figure img{width:100%;display:block}
+figure.map img.prt{display:none}
 figure.person img{aspect-ratio:3/2;object-fit:cover}
 figcaption{font-size:.85rem;color:var(--mute);margin-top:.5rem;line-height:1.7}
 figcaption b{color:var(--ink);font-weight:600}
@@ -52,4 +53,7 @@ figcaption b{color:var(--ink);font-weight:600}
   .text h1.title{break-before:auto;margin-top:60mm;font-size:26pt}
   .text h2{break-after:avoid}
   figure{break-inside:avoid}
+  figure.map{break-before:page;break-after:page;margin:0}
+  figure.map img.scr{display:none}
+  figure.map img.prt{display:block;height:150mm;width:auto;margin:0 auto}
 }
