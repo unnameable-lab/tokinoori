@@ -60,7 +60,8 @@ select{background:#333;color:#eee;border:1px solid #555;padding:.3em;font:inheri
 <script>
 const N=293;
 const EP=[["表紙",1],["第0話　出発の前",2],["第1話　放水路",18],["第2話　古い発電所と新しい建屋",34],["第3話　水圧鉄管",50],["第4話　水槽",66],["第5話　横孔",82],["第6話　導水路",98],["第7話　水路橋",114],["第8話　沈砂池",130],["第9話　取水堰",146],["第10話　祠",162],["第11話　上流の池",178],["第12話　斜面",194],["第13話　山場・前",210],["第14話　山場・後",230],["第15話　四人の謎解き",246],["第16話　橋",262],["第17話　下りと浜",278]];
-const src=p=>'p/'+String(p).padStart(3,'0')+'.jpg';
+const small=Math.min(screen.width,screen.height)<700;
+const src=p=>(small?'ps/':'p/')+String(p).padStart(3,'0')+'.jpg';
 const st=document.getElementById('stage'),sl=document.getElementById('slider'),num=document.getElementById('num'),ep=document.getElementById('ep');
 EP.forEach(([t,p])=>{const o=document.createElement('option');o.value=p;o.textContent=t;ep.appendChild(o)});
 let page=1;
@@ -71,9 +72,9 @@ function pagesAt(p){if(!two())return[p];if(p<=1)return[1];const r=first(p);retur
 function show(p,push=true){
   p=Math.max(1,Math.min(N,p));page=two()?first(p):p;
   const ps=pagesAt(page);st.className=two()?'two':'';st.innerHTML='';
-  ps.forEach(q=>{const i=new Image();i.src=src(q);i.alt=q+'ページ';if(ps.length==1&&two())i.className=q==1?'solo-r':'solo-l';st.appendChild(i)});
+  ps.forEach(q=>{const i=document.createElement('img');i.decoding='async';i.src=src(q);i.alt=q+'ページ';if(ps.length==1&&two())i.className=q==1?'solo-r':'solo-l';st.appendChild(i)});
   const last=ps[ps.length-1];
-  [last+1,last+2,last+3,ps[0]-1,ps[0]-2].forEach(q=>{if(q>=1&&q<=N){new Image().src=src(q)}});
+  [last+1,last+2,ps[0]-1].forEach(q=>{if(q>=1&&q<=N){const l=document.createElement('link');l.rel='prefetch';l.href=src(q);document.head.appendChild(l);setTimeout(()=>l.remove(),5000)}});
   sl.value=page;num.textContent=ps.join('–')+' / '+N;
   let e=0;EP.forEach(([t,s],k)=>{if(s<=page)e=k});ep.selectedIndex=e;
   const h='#'+page;if(location.hash!==h)history[push?'pushState':'replaceState'](null,'',h);
