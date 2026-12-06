@@ -23,6 +23,15 @@ a{color:inherit}
 .home h2{font-size:1rem;font-weight:600;letter-spacing:.2em;margin:2.4rem 0 .8rem}
 .foot{color:var(--mute);font-size:.8rem;margin-top:3rem}
 
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0 auto 2rem;max-width:34em;text-align:left}
+@media (max-width:560px){.paths{grid-template-columns:1fr}}
+.path{display:block;border:1px solid var(--ink);padding:1.1em 1.2em;text-decoration:none}
+.path b{display:block;font-size:1.2rem;font-weight:600;letter-spacing:.15em;margin-bottom:.4em}
+.path span{font-size:.85rem;color:var(--mute);line-height:1.7}
+.path:first-child{background:var(--ink);color:var(--paper)}
+.path:first-child span{color:#cfcac0}
+.toc-eps{max-width:30em;margin:0 auto;text-align:left}
+.toc-eps summary{cursor:pointer;color:var(--mute);font-size:.9rem;margin-bottom:.6em}
 /* guide */
 .text{max-width:40em;margin:0 auto;padding:1.5rem 1.2rem 5rem;font-size:1.02rem}
 .text h1{font-size:1.45rem;font-weight:600;margin:4rem 0 1.2rem;padding-bottom:.4rem;border-bottom:1px solid var(--ink)}
