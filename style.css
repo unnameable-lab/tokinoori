@@ -47,8 +47,7 @@ figcaption b{color:var(--ink);font-weight:600}
 
 @media print{
   @page{size:148mm 210mm;margin:16mm 14mm 18mm}
-  .bar,.toc,.warn{border:1px solid var(--ink);padding:.8em 1em;text-align:center;margin:0 0 2rem}
-.end{display:none}
+  .bar,.toc,.warn,.end{display:none}
   body{background:#fff;font-size:9.5pt;line-height:1.85}
   .text{max-width:none;padding:0;font-size:9.5pt}
   .text h1{break-before:page;margin-top:0}
