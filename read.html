@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>時の澱　漫画を読む</title>
+<style>
+html,body{margin:0;height:100%;background:#1e1e1e;overflow:hidden;font-family:"Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;color:#eee;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;display:flex;flex-direction:row-reverse;align-items:center;justify-content:center;touch-action:pan-y pinch-zoom}
+#stage img{max-height:100%;max-width:100%;height:auto;display:block;background:#fff}
+#stage.two img{max-width:50%}
+#stage.two img.solo-r{margin-left:50%}
+#stage.two img.solo-l{margin-right:50%}
+.hit{position:fixed;top:0;bottom:0;width:38%;z-index:2;cursor:pointer}
+#prev{right:0}#next{left:0}
+#mid{position:fixed;top:0;bottom:0;left:38%;right:38%;z-index:2}
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:3;background:rgba(20,20,20,.92);padding:.8em 1em calc(.8em + env(safe-area-inset-bottom));display:none;font-size:14px}
+#ui.on{display:block}
+#top{position:fixed;left:0;right:0;top:0;z-index:3;background:rgba(20,20,20,.92);padding:.7em 1em;display:none;justify-content:space-between;font-size:14px}
+#top.on{display:flex}
+#top a{color:#ddd;text-decoration:none;margin-left:1.2em}
+.row{display:flex;gap:.8em;align-items:center;max-width:900px;margin:0 auto}
+#slider{flex:1;direction:rtl}
+select{background:#333;color:#eee;border:1px solid #555;padding:.3em;font:inherit;max-width:50%}
+#num{min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums}
+#hint{position:fixed;left:50%;bottom:1.2em;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.6);padding:.4em 1em;border-radius:3px;font-size:13px;pointer-events:none;transition:opacity 1s}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="hit" id="next" aria-label="次へ"></div>
+<div id="mid"></div>
+<div class="hit" id="prev" aria-label="前へ"></div>
+<div id="top"><span>時の澱</span><span><a href="./">表紙</a><a href="guide.html">副読本</a></span></div>
+<div id="ui"><div class="row"><select id="ep"></select><input id="slider" type="range" min="1" max="293"><span id="num"></span></div></div>
+<div id="hint">右から左へ読みます。左をタップで次へ</div>
+<script>
+const N=293;
+const EP=[["表紙",1],["第0話　出発の前",2],["第1話　放水路",18],["第2話　古い発電所と新しい建屋",34],["第3話　水圧鉄管",50],["第4話　水槽",66],["第5話　横孔",82],["第6話　導水路",98],["第7話　水路橋",114],["第8話　沈砂池",130],["第9話　取水堰",146],["第10話　祠",162],["第11話　上流の池",178],["第12話　斜面",194],["第13話　山場・前",210],["第14話　山場・後",230],["第15話　四人の謎解き",246],["第16話　橋",262],["第17話　下りと浜",278]];
+const src=p=>'p/'+String(p).padStart(3,'0')+'.jpg';
+const st=document.getElementById('stage'),sl=document.getElementById('slider'),num=document.getElementById('num'),ep=document.getElementById('ep');
+EP.forEach(([t,p])=>{const o=document.createElement('option');o.value=p;o.textContent=t;ep.appendChild(o)});
+let page=1;
+const two=()=>innerWidth>innerHeight*1.1&&innerWidth>=700;
+// spreads: 1 alone, then (even right, odd left)
+const first=p=>p<=1?1:(p%2?p-1:p);
+function pagesAt(p){if(!two())return[p];if(p<=1)return[1];const r=first(p);return r+1<=N?[r,r+1]:[r]}
+function show(p,push=true){
+  p=Math.max(1,Math.min(N,p));page=two()?first(p):p;
+  const ps=pagesAt(page);st.className=two()?'two':'';st.innerHTML='';
+  ps.forEach(q=>{const i=new Image();i.src=src(q);i.alt=q+'ページ';if(ps.length==1&&two())i.className=q==1?'solo-r':'solo-l';st.appendChild(i)});
+  const last=ps[ps.length-1];
+  [last+1,last+2,last+3,ps[0]-1,ps[0]-2].forEach(q=>{if(q>=1&&q<=N){new Image().src=src(q)}});
+  sl.value=page;num.textContent=ps.join('–')+' / '+N;
+  let e=0;EP.forEach(([t,s],k)=>{if(s<=page)e=k});ep.selectedIndex=e;
+  const h='#'+page;if(location.hash!==h)history[push?'pushState':'replaceState'](null,'',h);
+  try{localStorage.setItem('toki-page',page)}catch(_){}
+}
+const next=()=>show(two()?(page<=1?2:page+2):page+1);
+const prev=()=>show(two()?(page<=2?1:page-2):page-1);
+document.getElementById('next').onclick=next;
+document.getElementById('prev').onclick=prev;
+document.getElementById('mid').onclick=()=>{document.getElementById('ui').classList.toggle('on');document.getElementById('top').classList.toggle('on')};
+sl.oninput=()=>show(+sl.value,false);
+ep.onchange=()=>show(+ep.value);
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft'||e.key==' ')next();else if(e.key=='ArrowRight')prev();else if(e.key=='Home')show(1)});
+let x0=null;addEventListener('touchstart',e=>{x0=e.touches.length==1?e.touches[0].clientX:null},{passive:true});
+addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50){dx>0?next():prev()}});
+addEventListener('resize',()=>show(page,false));
+addEventListener('popstate',()=>show(parseInt(location.hash.slice(1))||1,false));
+let start=parseInt(location.hash.slice(1));
+if(!start){try{start=+localStorage.getItem('toki-page')||1}catch(_){start=1}}
+show(start,false);
+setTimeout(()=>document.getElementById('hint').style.opacity=0,3500);
+</script>
+</body>
+</html>
